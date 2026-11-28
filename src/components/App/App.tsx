@@ -9,7 +9,15 @@ import MovieModal from '../MovieModal/MovieModal.tsx';
 import Loader from '../Loader/Loader.tsx';
 import ErrorMessage from '../ErrorMessage/ErrorMessage.tsx';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import Pagination from '../Pagination/Pagination.tsx';
+import ReactPaginateModule from 'react-paginate';
+import type { ReactPaginateProps } from 'react-paginate';
+import type { ComponentType } from 'react';
+
+const ReactPaginate = (
+  ReactPaginateModule as unknown as {
+    default: ComponentType<ReactPaginateProps>;
+  }
+).default;
 
 function App() {
   const [searchQuery, setSearchQuery] = useState('');
@@ -33,7 +41,8 @@ function App() {
   const [selectedMovie, setSelectedMovie] = useState<Movie | null>(null);
 
   const handleSearch = async (query: string) => {
-    setSearchQuery(query);
+    setSearchQuery(query.trim());
+    setCurrentPage(1);
   };
 
   const handleMovieSelect = (movie: Movie) => {
@@ -49,10 +58,16 @@ function App() {
       <div>{<Toaster />}</div>
       <SearchBar onSubmit={handleSearch} />
       {totalPages > 1 && (
-        <Pagination
-          totalPages={totalPages}
-          currentPage={currentPage}
-          onPageChange={setCurrentPage}
+        <ReactPaginate
+          pageCount={totalPages}
+          pageRangeDisplayed={5}
+          marginPagesDisplayed={1}
+          onPageChange={({ selected }) => setCurrentPage(selected + 1)}
+          forcePage={currentPage - 1}
+          containerClassName={css.pagination}
+          activeClassName={css.active}
+          nextLabel="→"
+          previousLabel="←"
         />
       )}
       {isLoading && <Loader />}
